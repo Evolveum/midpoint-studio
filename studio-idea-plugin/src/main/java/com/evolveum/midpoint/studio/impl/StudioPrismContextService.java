@@ -3,7 +3,6 @@ package com.evolveum.midpoint.studio.impl;
 import com.evolveum.midpoint.prism.PrismContext;
 import com.evolveum.midpoint.prism.PrismService;
 import com.evolveum.midpoint.prism.impl.schema.SchemaRegistryImpl;
-import com.evolveum.midpoint.prism.schema.SchemaRegistry;
 import com.evolveum.midpoint.schema.MidPointPrismContextFactory;
 import com.evolveum.midpoint.schema.processor.ResourceSchemaRegistry;
 import com.evolveum.midpoint.schema.processor.ValueBasedDefinitionLookupsImpl;
@@ -17,7 +16,6 @@ import com.evolveum.midpoint.util.DOMUtilSettings;
 import com.evolveum.midpoint.util.MiscUtil;
 import com.evolveum.midpoint.util.exception.SchemaException;
 import com.evolveum.midpoint.xml.ns._public.common.common_3.ResourceType;
-import com.evolveum.midpoint.xml.ns._public.common.common_3.SchemaType;
 import com.intellij.openapi.components.Service;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.progress.ProcessCanceledException;
@@ -291,7 +289,6 @@ public final class StudioPrismContextService implements ProjectManagerListener {
                 underConstruction = context;
 
                 registerResourceSchemas(context, () -> EnvironmentCacheManager.getCache(project, EnvironmentCacheManager.KEY_RESOURCE));
-                registerSchemaObjects(project, context.getSchemaRegistry());
 
                 context.reload();
 
@@ -371,46 +368,27 @@ public final class StudioPrismContextService implements ProjectManagerListener {
         }
     }
 
+    /**
+     * Schema files and schema objects of the environment, both held by the extension schema cache.
+     * Registered in one call: registerDynamicSchemaExtensions replaces the previous dynamic
+     * extensions instead of adding to them.
+     */
     private void registerExtensionSchemas(Project project, SchemaRegistryImpl schemaRegistry) {
-        LOG.info("Registering extension schemas for project: " + project.getName());
-        registerSchemaFiles(project, schemaRegistry);
-    }
-
-    private void registerSchemaObjects(Project project, SchemaRegistry schemaRegistry) {
-        ObjectCache<SchemaType> cache = EnvironmentCacheManager.getCache(project, EnvironmentCacheManager.KEY_SCHEMA);
-
-        Map<String, Element> schemas = cache.list().stream()
-                .collect(
-                        Collectors.toMap(
-                                s -> "extension schema object '" + s.getName() + "'",
-                                s -> s.getDefinition().getSchema())
-                );
-
-        LOG.info("Registering %s schema objects".formatted(schemas.size()));
-
-        try {
-            schemaRegistry.registerDynamicSchemaExtensions(schemas);
-        } catch (Exception ex) {
-            LOG.debug("Couldn't register schema objects", ex);
-        }
-    }
-
-    private void registerSchemaFiles(Project project, SchemaRegistryImpl schemaRegistry) {
         ExtensionSchemaCache cache = EnvironmentCacheManager.getCache(project, EnvironmentCacheManager.KEY_EXTENSION_SCHEMA);
 
-        Map<String, Element> schemas = cache.getFiles().entrySet().stream()
+        Map<String, Element> schemas = cache.getSchemaSources().entrySet().stream()
                 .collect(
                         Collectors.toMap(
-                                e -> "extension schema object '" + e.getKey() + "'",
-                                e -> DOMUtil.parseDocument(e.getValue().getText()).getDocumentElement())
+                                e -> "extension schema '" + e.getKey() + "'",
+                                e -> DOMUtil.parseDocument(e.getValue()).getDocumentElement())
                 );
 
-        LOG.info("Registering %s schema files".formatted(schemas.size()));
+        LOG.info("Registering %s extension schemas for project %s".formatted(schemas.size(), project.getName()));
 
         try {
             schemaRegistry.registerDynamicSchemaExtensions(schemas);
         } catch (Exception ex) {
-            LOG.debug("Couldn't register schema files", ex);
+            LOG.warn("Couldn't register extension schemas", ex);
         }
     }
 
