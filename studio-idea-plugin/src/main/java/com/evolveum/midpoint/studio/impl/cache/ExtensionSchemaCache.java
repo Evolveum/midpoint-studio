@@ -90,6 +90,10 @@ public class ExtensionSchemaCache extends Cache {
                 continue;
             }
 
+            // prefixes declared on the object above xsd:schema and used only in attribute values
+            // (a:extension ref) would be lost by serialization
+            DOMUtil.fixNamespaceDeclarations(element);
+
             String namespace = element.getAttribute("targetNamespace");
             String name = object.getOid() != null ? object.getOid() : String.valueOf(object.getName());
             put(loaded, namespace, "schema-" + name + ".xsd", DOMUtil.serializeDOMToString(element));
