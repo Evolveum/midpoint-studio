@@ -93,6 +93,11 @@ class ProcessResultsDialog(
 
         val executions = Execution.entries.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.key })
 
+        // undefined stays first, the rest alphabetically
+        val archetypes = ExpressionProfileArchetype.entries.sortedWith(
+            compareBy<ExpressionProfileArchetype> { it != ExpressionProfileArchetype.UNDEFINED }
+                .thenBy(String.CASE_INSENSITIVE_ORDER) { it.key })
+
         return panel {
             row("Generate") {
                 generate = comboBox(GENERATORS, SimpleListCellRenderer.create("") { it.label })
@@ -116,10 +121,10 @@ class ProcessResultsDialog(
 
                 execution.addItemListener { n.isEnabled = Execution.OID_BATCHES_BY_N == execution.selectedItem }
             }
-            row("Archetype") {
-                archetype = comboBox(ExpressionProfileArchetype.entries, SimpleListCellRenderer.create("") { it.key })
+            row("Expression Profile") {
+                archetype = comboBox(archetypes, SimpleListCellRenderer.create("") { it.key })
                     .align(AlignX.FILL)
-                    .comment("Added to generated task as assignment. Usable since midPoint 4.11.2.")
+                    .comment("The expression profile will be set using a built-in auxiliary archetype. Usable since midPoint 4.11.2")
                     .component
                 archetype.selectedItem = opts.archetype
             }
