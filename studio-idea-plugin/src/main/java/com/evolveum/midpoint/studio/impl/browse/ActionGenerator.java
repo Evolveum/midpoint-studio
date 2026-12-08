@@ -137,6 +137,8 @@ public class ActionGenerator extends Generator {
             targetRef.setAttribute("oid", SystemObjectsType.ARCHETYPE_ITERATIVE_BULK_ACTION_TASK.value());
             targetRef.setAttribute("type", "c:ArchetypeType");
 
+            createArchetypeAssignment(task, options);
+
             Element ownerRef = DOMUtil.createSubElement(task, TaskType.F_OWNER_REF);
             ownerRef.setAttribute("oid", SystemObjectsType.USER_ADMINISTRATOR.value());
             ownerRef.setAttribute("type", "c:UserType");

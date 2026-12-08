@@ -161,6 +161,8 @@ public class TaskGenerator extends Generator {
                 DOMUtil.createComment(extension, " <mext:diagnose>fetch</mext:diagnose> ");
             }
 
+            createArchetypeAssignment(task, options);
+
             DOMUtil.createSubElement(task, TaskType.F_OWNER_REF).setAttribute("oid", SystemObjectsType.USER_ADMINISTRATOR.value());
             DOMUtil.createSubElement(task, new QName(SchemaConstantsGenerated.NS_COMMON, "executionStatus")).setTextContent(
                     options.isCreateSuspended() ? "suspended" : "runnable"

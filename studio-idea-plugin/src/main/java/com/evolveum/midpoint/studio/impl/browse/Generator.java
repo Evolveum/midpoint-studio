@@ -98,6 +98,19 @@ public abstract class Generator {
         return rv;
     }
 
+    protected void createArchetypeAssignment(Element task, GeneratorOptions options) {
+        ExpressionProfileArchetype archetype = options.getArchetype();
+        if (archetype == null || archetype.getOid() == null) {
+            return;
+        }
+
+        Element assignment = DOMUtil.createSubElement(task, new QName(Constants.COMMON_NS, "assignment", "c"));
+        Element targetRef = DOMUtil.createSubElement(assignment, new QName(Constants.COMMON_NS, "targetRef", "c"));
+        targetRef.setAttribute("oid", archetype.getOid());
+        targetRef.setAttribute("type", "c:ArchetypeType");
+        DOMUtil.createComment(targetRef, " " + archetype.getDisplayName() + " ");
+    }
+
     protected boolean requiresExecutionConfirmation() {
         return false;
     }

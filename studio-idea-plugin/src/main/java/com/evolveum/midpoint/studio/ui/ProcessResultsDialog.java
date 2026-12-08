@@ -61,6 +61,7 @@ public class ProcessResultsDialog extends DialogWrapper {
     private JCheckBox runtimeResolutionCheckBox;
     private JCheckBox useSymbolicReferencesCheckBox;
     private JPanel root;
+    private JComboBox<ExpressionProfileArchetype> archetype;
 
     private String query;
     private ObjectTypes type;
@@ -108,6 +109,11 @@ public class ProcessResultsDialog extends DialogWrapper {
         });
 
         GeneratorOptions opts = options.getOptions();
+
+        archetype.setModel(new EnumComboBoxModel<>(ExpressionProfileArchetype.class));
+        archetype.setRenderer(new LocalizedRenderer<>());
+        archetype.setSelectedItem(opts.getArchetype());
+
         n.setText(Integer.toString(opts.getBatchSize()));
         createTasksInSuspendedCheckBox.setSelected(opts.isCreateSuspended());
         executeInDryRunCheckBox.setSelected(opts.isDryRun());
@@ -167,6 +173,7 @@ public class ProcessResultsDialog extends DialogWrapper {
         opts.setRaw(executeInRawModeCheckBox.isSelected());
         opts.setSymbolicReferences(useSymbolicReferencesCheckBox.isSelected());
         opts.setSymbolicReferencesRuntime(runtimeResolutionCheckBox.isSelected());
+        opts.setArchetype((ExpressionProfileArchetype) archetype.getSelectedItem());
 
         Execution exec = (Execution) execution.getSelectedItem();
         if (exec == null) {

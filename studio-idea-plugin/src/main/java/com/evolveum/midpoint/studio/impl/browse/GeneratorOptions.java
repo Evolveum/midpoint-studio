@@ -11,6 +11,7 @@ public class GeneratorOptions {
     private boolean createSuspended;
     private boolean raw;
     private boolean dryRun;
+    private ExpressionProfileArchetype archetype = ExpressionProfileArchetype.UNDEFINED;
 
     private boolean batchByOids;
     private boolean batchUsingOriginalQuery;
@@ -97,5 +98,12 @@ public class GeneratorOptions {
     public void setOriginalQueryTypes(Collection<ObjectTypes> originalQueryTypes) {
         this.originalQueryTypes = originalQueryTypes;
     }
-}
 
+    public ExpressionProfileArchetype getArchetype() {
+        return archetype;
+    }
+
+    public void setArchetype(ExpressionProfileArchetype archetype) {
+        this.archetype = archetype;
+    }
+}
