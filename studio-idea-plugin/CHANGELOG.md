@@ -1,5 +1,13 @@
 # MidPoint Studio
 
+## [4.12.0]
+### Added
+
+### Changed
+
+### Fixed
+
+
 ## [4.11.0]
 ### Added
 - Credentials file (credentials.kdbx) is handled by KeePassJava2 library instead of unmaintained openkeepass, existing files are read as before and upgraded to KDBX 4 format on first write
