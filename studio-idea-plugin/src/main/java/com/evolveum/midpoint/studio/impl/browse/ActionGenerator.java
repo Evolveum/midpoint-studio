@@ -1,6 +1,7 @@
 package com.evolveum.midpoint.studio.impl.browse;
 
 import com.evolveum.midpoint.schema.SchemaConstantsGenerated;
+import com.evolveum.midpoint.schema.constants.MidPointConstants;
 import com.evolveum.midpoint.schema.constants.ObjectTypes;
 import com.evolveum.midpoint.schema.constants.SchemaConstants;
 import com.evolveum.midpoint.studio.action.task.GeneratorTask;
@@ -293,6 +294,8 @@ public class ActionGenerator extends Generator {
             DOMUtil.createSubElement(scriptParam, new QName(Constants.SCRIPT_NS, "name", "s")).setTextContent("script");
             Element script = DOMUtil.createSubElement(scriptParam, new QName(Constants.COMMON_NS, "value", "c"));
             DOMUtil.setXsiType(script, new QName(Constants.COMMON_NS, "ScriptExpressionEvaluatorType", "c"));
+            DOMUtil.createSubElement(script, new QName(Constants.COMMON_NS, "language", "c"))
+                    .setTextContent(MidPointConstants.EXPRESSION_LANGUAGE_GROOVY_URL);
             DOMUtil.createSubElement(script, new QName(Constants.COMMON_NS, "code", "c")).setTextContent("\n                    log.info('{}', input.asPrismObject().debugDump())\n                ");
             DOMUtil.createComment(actionE, " <s:parameter><s:name>outputItem</s:name><c:value xmlns:c='http://midpoint.evolveum.com/xml/ns/public/common/common-3'>UserType</c:value></s:parameter> ");
         } else if (action == Action.NOTIFY) {

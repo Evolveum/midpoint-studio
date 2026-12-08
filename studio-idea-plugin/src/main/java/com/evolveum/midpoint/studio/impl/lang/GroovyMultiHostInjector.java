@@ -1,6 +1,7 @@
 package com.evolveum.midpoint.studio.impl.lang;
 
 import com.evolveum.midpoint.schema.SchemaConstantsGenerated;
+import com.evolveum.midpoint.schema.constants.MidPointConstants;
 import com.evolveum.midpoint.studio.util.MidPointUtils;
 import com.evolveum.midpoint.util.DOMUtil;
 import com.evolveum.midpoint.xml.ns._public.common.common_3.ScriptExpressionEvaluatorType;
@@ -54,7 +55,9 @@ public class GroovyMultiHostInjector implements MultiHostInjector {
 
         XmlTag language = MidPointUtils.findSubTag(script, ScriptExpressionEvaluatorType.F_LANGUAGE);
         if (language != null) {
-            if (!"groovy".equals(language.getValue().getText())) {
+            String languageText = language.getValue().getTrimmedText();
+            if (!"groovy".equals(languageText)
+                    && !MidPointConstants.EXPRESSION_LANGUAGE_GROOVY_URL.equals(languageText)) {
                 return;
             }
         }
