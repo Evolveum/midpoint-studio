@@ -40,6 +40,7 @@ import com.intellij.openapi.actionSystem.ex.ActionUtil;
 import com.intellij.openapi.actionSystem.ex.CheckboxAction;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.diagnostic.Logger;
+import com.intellij.openapi.editor.colors.EditorColorsManager;
 import com.intellij.openapi.fileTypes.PlainTextLanguage;
 import com.intellij.openapi.progress.ProgressIndicator;
 import com.intellij.openapi.project.Project;
@@ -182,6 +183,9 @@ public class BrowseToolPanel extends SimpleToolWindowPanel {
         EditorTextField editor = EditorTextFieldProvider.getInstance()
                 .getEditorField(lang, project, List.of(MonospaceEditorCustomization.getInstance()));
         editor.setOneLineMode(false);
+        // text colors come from editor color scheme, background has to match it (not UI theme)
+        editor.setBackground(JBColor.lazy(
+                () -> EditorColorsManager.getInstance().getGlobalScheme().getDefaultBackground()));
 
         if (objectType != null && editor.getDocument() != null) {
             QName typeHint = objectType.getSelected() != null ? objectType.getSelected().getTypeQName() : null;
