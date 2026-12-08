@@ -76,15 +76,13 @@ public class GeneratorTask extends SimpleBackgroundableTask {
 
         String content = generator.generate(project, objects, options);
 
-        if (options.isUseActivities()) {
-            try {
-                content = MidPointUtils.upgradeTaskToUseActivities(content);
-            } catch (Exception ex) {
-                midPointService.printToConsole(env, getClass(), "Couldn't update generate task to use activities. Reason: " + ex.getMessage());
+        try {
+            content = MidPointUtils.upgradeTaskToUseActivities(content);
+        } catch (Exception ex) {
+            midPointService.printToConsole(env, getClass(), "Couldn't update generate task to use activities. Reason: " + ex.getMessage());
 
-                MidPointUtils.publishExceptionNotification(project, env, GeneratorTask.class, NOTIFICATION_KEY,
-                        "Couldn't update generate task to use activities", ex);
-            }
+            MidPointUtils.publishExceptionNotification(project, env, GeneratorTask.class, NOTIFICATION_KEY,
+                    "Couldn't update generate task to use activities", ex);
         }
 
         if (!execute) {

@@ -11,7 +11,6 @@ public class GeneratorOptions {
     private boolean createSuspended;
     private boolean raw;
     private boolean dryRun;
-    private boolean useActivities = true;
 
     private boolean batchByOids;
     private boolean batchUsingOriginalQuery;
@@ -97,14 +96,6 @@ public class GeneratorOptions {
 
     public void setOriginalQueryTypes(Collection<ObjectTypes> originalQueryTypes) {
         this.originalQueryTypes = originalQueryTypes;
-    }
-
-    public boolean isUseActivities() {
-        return useActivities;
-    }
-
-    public void setUseActivities(boolean useActivities) {
-        this.useActivities = useActivities;
     }
 }
 
