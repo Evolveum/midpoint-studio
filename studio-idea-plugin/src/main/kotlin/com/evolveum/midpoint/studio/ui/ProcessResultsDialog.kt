@@ -128,11 +128,15 @@ class ProcessResultsDialog(
                 createSuspended.isSelected = opts.isCreateSuspended
             }
             row {
-                raw = checkBox("Execute in raw mode").component
+                raw = checkBox("Execute in raw mode")
+                    .comment("For selected actions only")
+                    .component
                 raw.isSelected = opts.isRaw
             }
             row {
-                dryRun = checkBox("Execute in 'dry run' mode").component
+                dryRun = checkBox("Execute in 'dry run' mode")
+                    .comment("For selected actions only")
+                    .component
                 dryRun.isSelected = opts.isDryRun
             }
             row {
