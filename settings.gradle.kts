@@ -22,7 +22,7 @@ dependencyResolutionManagement {
             version("cyclonedx", "3.2.4")
 
             // versions of midpoint libraries
-            version("midpoint", "4.11.0")
+            version("midpoint", "4.11.1")
             version("midscribe", "4.11.0")
 
             // versions of third-party libraries
