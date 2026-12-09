@@ -40,6 +40,7 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
 
 /**
  * Tool window tab that tails the selected environment's server log over REST.
@@ -500,11 +501,29 @@ public class ServerLogPanel extends BorderLayoutPanel implements Disposable {
 
         if (entry.getPrintedGeneration() != generation) {
             // entry was hidden (or is new): print everything accumulated so far
-            console.print(entry.getText(), contentType(entry.getLevel()));
+            printEntry(entry);
             entry.setPrintedGeneration(generation);
         } else {
-            console.print(parsed.line() + "\n", contentType(entry.getLevel()));
+            console.print(parsed.line() + "\n", ConsoleViewContentType.NORMAL_OUTPUT);
         }
+    }
+
+    /**
+     * Prints the entry in the normal console color, only the level word on its first
+     * line is colored. The first level word in the text is the one the level came from.
+     */
+    private void printEntry(LogEntry entry) {
+        String text = entry.getText();
+
+        Matcher matcher = entry.getLevel() == LogLevel.UNKNOWN ? null : LogLevel.matcher(text);
+        if (matcher == null || !matcher.find()) {
+            console.print(text, ConsoleViewContentType.NORMAL_OUTPUT);
+            return;
+        }
+
+        console.print(text.substring(0, matcher.start()), ConsoleViewContentType.NORMAL_OUTPUT);
+        console.print(matcher.group(), contentType(entry.getLevel()));
+        console.print(text.substring(matcher.end()), ConsoleViewContentType.NORMAL_OUTPUT);
     }
 
     private void applyFilter(String newFilter) {
@@ -517,7 +536,7 @@ public class ServerLogPanel extends BorderLayoutPanel implements Disposable {
 
         for (LogEntry entry : buffer.snapshot()) {
             if (entry.matches(currentFilter)) {
-                console.print(entry.getText(), contentType(entry.getLevel()));
+                printEntry(entry);
                 entry.setPrintedGeneration(generation);
             }
         }
