@@ -21,6 +21,8 @@ import com.intellij.lang.Language;
 import com.intellij.lang.xml.XMLLanguage;
 import com.intellij.patterns.PlatformPatterns;
 import com.intellij.psi.*;
+import com.intellij.psi.util.PsiTreeUtil;
+import com.intellij.psi.xml.XmlAttribute;
 import com.intellij.psi.xml.XmlFile;
 import com.intellij.psi.xml.XmlTag;
 import com.intellij.util.ProcessingContext;
@@ -111,6 +113,11 @@ public class PrismXNodeContributor extends CompletionContributorBase {
     @Override
     public void fillCompletionVariants(@NotNull CompletionParameters parameters, @NotNull CompletionResultSet result) {
         if (!appliesTo(parameters.getOriginalFile())) {
+            return;
+        }
+
+        // suggestions are element names, they have no place in an XML attribute name or value
+        if (PsiTreeUtil.getParentOfType(parameters.getPosition(), XmlAttribute.class) != null) {
             return;
         }
 
