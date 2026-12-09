@@ -12,8 +12,13 @@ public enum LogLevel {
 
     private static final Pattern LEVEL = Pattern.compile("\\b(ERROR|WARN|INFO|DEBUG|TRACE)\\b");
 
+    /** Matcher locating the level word in the given text, positioned before the first find. */
+    public static Matcher matcher(String text) {
+        return LEVEL.matcher(text);
+    }
+
     public static LogLevel fromLine(String line) {
-        Matcher matcher = LEVEL.matcher(line);
+        Matcher matcher = matcher(line);
         if (matcher.find()) {
             return valueOf(matcher.group(1));
         }
