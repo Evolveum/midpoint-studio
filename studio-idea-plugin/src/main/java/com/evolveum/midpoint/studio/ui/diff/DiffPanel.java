@@ -1,7 +1,9 @@
 package com.evolveum.midpoint.studio.ui.diff;
 
+import com.evolveum.midpoint.prism.ItemDefinition;
 import com.evolveum.midpoint.prism.PrismObject;
 import com.evolveum.midpoint.prism.delta.ObjectDelta;
+import com.evolveum.midpoint.studio.impl.lang.prism.validator.PrismExternalAnnotator;
 import com.evolveum.midpoint.studio.ui.ToolbarAction;
 import com.evolveum.midpoint.studio.util.MidPointUtils;
 import com.evolveum.midpoint.xml.ns._public.common.common_3.ObjectType;
@@ -67,6 +69,14 @@ public abstract class DiffPanel<O extends ObjectType> extends BorderLayoutPanel 
     }
 
     public void refreshInternalDiffRequestProcessor(String leftTextContent, String rightTextContent) {
+        refreshInternalDiffRequestProcessor(leftTextContent, rightTextContent, null);
+    }
+
+    /**
+     * @param definition definition of the item serialized in both texts, used to validate them as item (not object)
+     */
+    public void refreshInternalDiffRequestProcessor(
+            String leftTextContent, String rightTextContent, ItemDefinition<?> definition) {
         if (diffRequestProcessor != null) {
             diffRequestProcessor.dispose();
         }
@@ -86,6 +96,9 @@ public abstract class DiffPanel<O extends ObjectType> extends BorderLayoutPanel 
 
         LightVirtualFile right = new LightVirtualFile(
                 "After: " + name, XmlFileType.INSTANCE, rightTextContent, System.currentTimeMillis());
+
+        left.putUserData(PrismExternalAnnotator.FRAGMENT_DEFINITION, definition);
+        right.putUserData(PrismExternalAnnotator.FRAGMENT_DEFINITION, definition);
 
         ContentDiffRequest request = DiffRequestFactory.getInstance().createFromFiles(project, left, right);
         DiffRequestChain chain = new SimpleDiffRequestChain(request);

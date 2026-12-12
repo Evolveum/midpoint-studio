@@ -1,6 +1,15 @@
 package com.evolveum.midpoint.studio.impl.lang.prism.validator;
 
 import com.evolveum.concepts.ValidationLog;
+import com.evolveum.midpoint.prism.ItemDefinition;
+import com.evolveum.midpoint.prism.PrismContext;
+import com.evolveum.midpoint.prism.path.ItemPath;
+import com.evolveum.midpoint.xml.ns._public.common.common_3.DeploymentInformationType;
+import com.evolveum.midpoint.xml.ns._public.common.common_3.ResourceAttributeDefinitionType;
+import com.evolveum.midpoint.xml.ns._public.common.common_3.ResourceObjectTypeDefinitionType;
+import com.evolveum.midpoint.xml.ns._public.common.common_3.ResourceType;
+import com.evolveum.midpoint.xml.ns._public.common.common_3.SchemaHandlingType;
+import com.evolveum.midpoint.xml.ns._public.common.common_3.SystemConfigurationType;
 import com.evolveum.midpoint.studio.StudioPlatformTestCase;
 import com.evolveum.midpoint.studio.impl.StudioPrismContextService;
 import com.intellij.psi.PsiFile;
@@ -36,6 +45,36 @@ public class PrismExternalAnnotatorTest extends StudioPlatformTestCase {
                 <name>administrator</name>
             </user>
             """;
+
+    private static final String HEADER_COLOR_XML = """
+            <headerColor xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3">darkcyan</headerColor>
+            """;
+
+    private static final String INBOUND_XML = """
+            <inbound xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+                     xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3">
+                <name>locality-into-locality</name>
+                <lifecycleState>archived</lifecycleState>
+                <strength>strong</strength>
+                <target>
+                    <path>c:locality</path>
+                </target>
+            </inbound>
+            """;
+
+    private static final String INBOUND_UNKNOWN_ITEM_XML = """
+            <inbound xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3">
+                <name>locality-into-locality</name>
+                <nonsense>value</nonsense>
+            </inbound>
+            """;
+
+    private static final ItemPath HEADER_COLOR_PATH = ItemPath.create(
+            SystemConfigurationType.F_DEPLOYMENT_INFORMATION, DeploymentInformationType.F_HEADER_COLOR);
+
+    private static final ItemPath INBOUND_PATH = ItemPath.create(
+            ResourceType.F_SCHEMA_HANDLING, SchemaHandlingType.F_OBJECT_TYPE,
+            ResourceObjectTypeDefinitionType.F_ATTRIBUTE, ResourceAttributeDefinitionType.F_INBOUND);
 
     private final LightProjectDescriptor descriptor = new LightProjectDescriptor();
 
@@ -86,6 +125,80 @@ public class PrismExternalAnnotatorTest extends StudioPlatformTestCase {
                 0, StudioPrismContextService.getDefaultContextFallbackCount());
     }
 
+    /**
+     * Issue 13336: diff view shows single serialized item, which is not an object.
+     */
+    public void testPropertyFragmentWithoutDefinitionIsParsedAsObject() {
+        addMidPointFacet();
+
+        assertFalse(annotateFragment(HEADER_COLOR_XML, null, null).isEmpty());
+    }
+
+    public void testPropertyFragmentWithDefinition() {
+        addMidPointFacet();
+
+        assertEmpty(annotateFragment(HEADER_COLOR_XML, SystemConfigurationType.class, HEADER_COLOR_PATH));
+    }
+
+    public void testContainerFragmentWithDefinition() {
+        addMidPointFacet();
+
+        assertEmpty(annotateFragment(INBOUND_XML, ResourceType.class, INBOUND_PATH));
+    }
+
+    public void testContainerFragmentWithDefinitionIsStillValidated() {
+        addMidPointFacet();
+
+        List<ValidationLog> result = annotateFragment(INBOUND_UNKNOWN_ITEM_XML, ResourceType.class, INBOUND_PATH);
+
+        assertEquals(result.toString(), 1, result.size());
+        assertTrue(result.toString(), result.get(0).message().contains("nonsense"));
+    }
+
+    /**
+     * Diff view serializes values of multi-value item one after another, without wrapper element.
+     */
+    public void testMultiValueFragmentWithDefinition() {
+        addMidPointFacet();
+
+        assertEmpty(annotateFragment(INBOUND_XML + INBOUND_XML, ResourceType.class, INBOUND_PATH));
+    }
+
+    public void testMultiValueFragmentWithUnknownItem() {
+        addMidPointFacet();
+
+        List<ValidationLog> result = annotateFragment(
+                INBOUND_XML + INBOUND_UNKNOWN_ITEM_XML, ResourceType.class, INBOUND_PATH);
+
+        assertEquals(result.toString(), 1, result.size());
+        assertTrue(result.toString(), result.get(0).message().contains("nonsense"));
+        // position must point into the second value
+        assertEquals(result.toString(), 12, result.get(0).location().getLine());
+    }
+
+    private List<ValidationLog> annotateFragment(String text, Class<?> objectType, ItemPath path) {
+        PsiFile file = myFixture.configureByText("fragment.xml", text);
+
+        if (objectType != null) {
+            PrismContext prismContext = StudioPrismContextService.getPrismContext(getProject());
+            ItemDefinition<?> definition = prismContext.getSchemaRegistry()
+                    .findContainerDefinitionByCompileTimeClass((Class) objectType)
+                    .findItemDefinition(path);
+            assertNotNull(definition);
+
+            file.getVirtualFile().putUserData(PrismExternalAnnotator.FRAGMENT_DEFINITION, definition);
+        }
+
+        PrismExternalAnnotator.PrismAnnotationInfo info = collectInformation(file);
+        assertNotNull(info);
+
+        List<ValidationLog> result = new PrismExternalAnnotator().doAnnotate(info);
+        assertNotNull(result);
+
+        return result;
+    }
+
     private PrismExternalAnnotator.PrismAnnotationInfo collectInformation(PsiFile file) {
         return new PrismExternalAnnotator().collectInformation(file, myFixture.getEditor(), false);
-    }}
+    }
+}
