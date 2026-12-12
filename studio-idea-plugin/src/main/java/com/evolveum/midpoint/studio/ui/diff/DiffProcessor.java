@@ -188,14 +188,17 @@ public class DiffProcessor<O extends ObjectType> {
 
         String before = "";
         String after = "";
+        ItemDefinition<?> definition = null;
         try {
             if (userObject instanceof ItemDeltaValueTreeNode idvtn) {
+                definition = idvtn.getItemDelta().getDefinition();
                 String content =PrismContext.get().xmlSerializer().serialize(idvtn.getValue());
                 switch (idvtn.getModificationType()) {
                     case ADD, REPLACE -> after = content;
                     case DELETE -> before = content;
                 }
             } else if (userObject instanceof ItemDeltaTreeNode idt) {
+                definition = idt.getValue().getDefinition();
                 Item<?, ?> targetItem = idt.getTargetItem() != null ?
                         idt.getTargetItem().clone() : idt.getValue().getDefinition().instantiate();
 
@@ -212,7 +215,7 @@ public class DiffProcessor<O extends ObjectType> {
             LOG.debug("Couldn't serialize prism value", ex);
         }
 
-        diffPanel.refreshInternalDiffRequestProcessor(before, after);
+        diffPanel.refreshInternalDiffRequestProcessor(before, after, definition);
     }
 
     private String serializeItem(Item<?, ?> item) throws SchemaException {
